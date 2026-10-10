@@ -1,0 +1,21 @@
+.formStyle {
+  display: flex;
+  flex-direction: column;
+  max-width: 24rem;
+  margin: 3rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  gap: 16px;
+  justify-content: left;
+}
+
+.buttonSubmit {
+  background-color: rgb(26, 190, 240);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+}

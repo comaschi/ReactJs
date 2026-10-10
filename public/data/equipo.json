@@ -1,0 +1,30 @@
+[
+	{
+		"id": 1,
+		"name": "Alex Morgan",
+		"email": "alex.morgan@example.com",
+		"position": "CEO",
+		"image": "/images/avatarEmp001.svg"
+	},
+	{
+		"id": 2,
+		"name": "Jordan Lee",
+		"email": "jordan.lee@example.com",
+		"position": "CTO",
+		"image": "/images/avatarEmp002.svg"
+	},
+	{
+		"id": 3,
+		"name": "Taylor Kim",
+		"email": "taylor.kim@example.com",
+		"position": "HR Manager",
+		"image": "/images/avatarEmp003.svg"
+	},
+	{
+		"id": 4,
+		"name": "Casey Rivera",
+		"email": "casey.rivera@example.com",
+		"position": "Product Designer",
+		"image": "/images/avatarEmp004.svg"
+	}
+]

@@ -1,0 +1,71 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  flex: 1 1 auto;
+  /* flex:none; */
+
+  /* 
+    display: grid;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 20px; 
+    */
+  /* border: 2px solid ; */
+  /* padding-top: 20px;
+    padding-bottom: 20px; */
+
+  padding: 1rem;
+  justify-content: center;
+  align-items: center;
+
+  width: 10rem;
+  margin: auto;
+  background-color: white;
+  color: rgb(26, 190, 240);
+}
+
+.card:hover {
+  background-color: #8de2d6;
+  color: white;
+  transition: all 0.3s ease-in-out;
+}
+
+.contador {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 10px 0;
+  color: rgb(26, 190, 240);
+}
+
+.favorito {
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.imagen {
+  /* width: 10rem;
+  height: 10rem; */
+  width: 150px;
+  height: 260px;
+  object-fit: contain;
+  display: block;
+  background-color: white;
+}
+
+.buttonCarrito {
+  background-color: rgb(26, 190, 240);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+}
