@@ -1,6 +1,5 @@
+import { Button, Form } from "react-bootstrap";
 import styles from "./FormularioProducto.module.css";
-
-// api 9783cd8b17c4e5b9fc9fcde83ef0abc4
 
 export function FormularioProducto({
   datosForm,
@@ -10,129 +9,112 @@ export function FormularioProducto({
   onCancelar,
 }) {
   return (
-    <form onSubmit={manejarEnvio} className={styles.formStyle}>
-      <h3>{modoEdicion ? "Editar producto" : "Agregar nuevo producto"}</h3>
-
-      <div>
-        <label htmlFor="id">ID:</label>
-        <input
+    <Form onSubmit={manejarEnvio} className={styles.formStyle}>
+      <h2 className="h4">{modoEdicion ? "Editar producto" : "Agregar producto"}</h2>
+      <Form.Group>
+        <Form.Label htmlFor="id">ID del producto</Form.Label>
+        <Form.Control
           id="id"
-          type="text"
           name="id"
           value={datosForm.id}
           onChange={manejarCambio}
           disabled={modoEdicion}
           required
         />
-      </div>
-
-      <div>
-        <label htmlFor="item_name">Nombre: </label>
-        <input
+      </Form.Group>
+      <Form.Group>
+        <Form.Label htmlFor="item_name">Nombre</Form.Label>
+        <Form.Control
           id="item_name"
-          type="text"
-          placeholder="Ej: Biotin, vitamina C, etc."
-          name="item_name" // Atributo clave para identificar el input
+          name="item_name"
+          placeholder="Ej.: Vitamina C"
           value={datosForm.item_name}
           onChange={manejarCambio}
+          required
         />
-      </div>
-      <div>
-        <label htmlFor="description">Descripción: </label>
-        <textarea
-          type="text"
-          placeholder="Ej: Bitoin 5000mcg, 60 cápsulas"
+      </Form.Group>
+      <Form.Group>
+        <Form.Label htmlFor="description">Descripción</Form.Label>
+        <Form.Control
+          as="textarea"
+          rows={3}
           id="description"
           name="description"
+          placeholder="Describí el producto"
           value={datosForm.description}
           onChange={manejarCambio}
+          required
         />
-      </div>
-      <div>
-        <label htmlFor="category">Categoría: </label>
-        <input
+      </Form.Group>
+      <Form.Group>
+        <Form.Label htmlFor="category">Categoría</Form.Label>
+        <Form.Control
           id="category"
-          type="text"
-          placeholder="Ej: Suplementos, vitamina, etc."
-          name="category" // Atributo clave para identificar el input
+          name="category"
+          placeholder="Ej.: Suplementos"
           value={datosForm.category}
           onChange={manejarCambio}
-        />
-      </div>
-      <div>
-        <label htmlFor="price">Precio: $ </label>
-        <input
-          type="number"
-          placeholder="Ej: 19.99"
-          id="price"
-          name="price"
-          value={datosForm.price}
-          onChange={manejarCambio}
-          min="0.01"
-          step="0.01"
           required
         />
+      </Form.Group>
+      <div className={styles.numberFields}>
+        <Form.Group>
+          <Form.Label htmlFor="price">Precio</Form.Label>
+          <Form.Control
+            type="number"
+            id="price"
+            name="price"
+            value={datosForm.price}
+            onChange={manejarCambio}
+            min="0.01"
+            step="0.01"
+            required
+          />
+        </Form.Group>
+        <Form.Group>
+          <Form.Label htmlFor="stock">Stock</Form.Label>
+          <Form.Control
+            type="number"
+            id="stock"
+            name="stock"
+            value={datosForm.stock}
+            onChange={manejarCambio}
+            min="0"
+            step="1"
+            required
+          />
+        </Form.Group>
       </div>
-      <div>
-        <label htmlFor="stock">Stock: </label>
-        <input
-          type="number"
-          placeholder="Ej: 10"
-          id="stock"
-          name="stock"
-          value={datosForm.stock}
-          onChange={manejarCambio}
-          min="0"
-          step="1"
-          required
-        />
-      </div>
-
-      <div>
-        <label htmlFor="img_url">Imagen: </label>
-        <input
-          type="text"
-          placeholder="Ej: https://example.com/imagen.jpg"
+      <Form.Group>
+        <Form.Label htmlFor="img_url">URL de imagen</Form.Label>
+        <Form.Control
+          type="url"
           id="img_url"
           name="img_url"
+          placeholder="https://..."
           value={datosForm.img_url}
           onChange={manejarCambio}
+          required
         />
+      </Form.Group>
+      <Form.Check
+        id="oferta"
+        type="switch"
+        name="oferta"
+        label="Producto en oferta"
+        checked={datosForm.oferta}
+        onChange={manejarCambio}
+      />
+      <div className={styles.actions}>
+        <Button type="submit">
+          {modoEdicion ? "Guardar cambios" : "Crear producto"}
+        </Button>
+        {modoEdicion && (
+          <Button type="button" variant="outline-secondary" onClick={onCancelar}>
+            Cancelar
+          </Button>
+        )}
       </div>
-
-      {/* <div>
-        <label htmlFor="Imagen">Imagen: </label>
-        <input
-          type="file"
-          accept="image/*"
-          //   id="img_url"
-          name="imagen"
-          //   value={img_url}
-          onChange={manejarCambioImagen}
-        />
-      </div> */}
-
-      <div>
-        <label htmlFor="oferta">Producto en oferta:</label>
-        <input
-          id="oferta"
-          type="checkbox"
-          name="oferta"
-          checked={datosForm.oferta}
-          onChange={manejarCambio}
-        />
-      </div>
-
-      <button type="submit">
-        {modoEdicion ? "Actualizar producto" : "Guardar producto"}
-      </button>
-
-      {modoEdicion && (
-        <button type="button" onClick={onCancelar}>
-          Cancelar edición
-        </button>
-      )}
-
-    </form>
+    </Form>
   );
 }

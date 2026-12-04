@@ -9,6 +9,9 @@ import {
   eliminarProducto,
 } from "../../services/productServices";
 import styles from "./Gestion.module.css";
+import { Alert, Container } from "react-bootstrap";
+import { LoadingState } from "../Shared/LoadingState";
+import { Seo } from "../Shared/Seo";
 
 export function Gestion() {
   const estadoInicialForm = {
@@ -26,6 +29,7 @@ export function Gestion() {
   const [products, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [feedback, setFeedback] = useState(null);
   const [productoAEditar, setProductoAEditar] = useState(null);
   const modoEdicion = Boolean(productoAEditar);
 
@@ -45,8 +49,7 @@ export function Gestion() {
 
   const manejarEnvio = async (evento) => {
     evento.preventDefault();
-
-   
+    setFeedback(null);
 
     const producto = {
       id: datosForm.id.trim(),
@@ -63,16 +66,17 @@ export function Gestion() {
       !producto.id ||
       !producto.item_name ||
       !producto.description ||
-      !producto.price ||
       !Number.isFinite(producto.price) ||
       producto.price <= 0 ||
-      !producto.stock ||
       !Number.isInteger(producto.stock) ||
       producto.stock < 0 ||
       !producto.img_url ||
       !producto.category
     ) {
-      alert("Verifique los datos ingresados.");
+      setFeedback({
+        tipo: "danger",
+        texto: "Revisá los campos. El precio debe ser mayor a cero y el stock no puede ser negativo.",
+      });
       return;
     }
 
@@ -86,24 +90,35 @@ export function Gestion() {
 
         setProductoAEditar(null);
 
-        alert("Producto actualizado correctamente.");
+        setFeedback({
+          tipo: "success",
+          texto: "Producto actualizado correctamente.",
+        });
       } else {
         const creado = await crearProducto(producto);
 
         if (!creado) {
-          alert("Ya existe un producto con ese ID.");
+          setFeedback({
+            tipo: "danger",
+            texto: "Ya existe un producto con ese ID.",
+          });
           return;
         }
 
         setProductos((prev) => [...prev, creado]);
+        setFeedback({
+          tipo: "success",
+          texto: "Producto creado correctamente.",
+        });
       }
 
       setDatosForm(estadoInicialForm);
-
-      alert("Producto creado correctamente.");
     } catch (error) {
       console.error(error);
-      alert("No se pudo crear el producto.");
+      setFeedback({
+        tipo: "danger",
+        texto: `No se pudo guardar el producto: ${error.message}`,
+      });
     }
   };
 
@@ -123,6 +138,7 @@ export function Gestion() {
 
   const cancelarEdicion = () => {
     setProductoAEditar(null);
+    setDatosForm(estadoInicialForm);
   };
 
   const manejarEliminar = async (id) => {
@@ -140,14 +156,19 @@ export function Gestion() {
       setProductos((prev) => prev.filter((prod) => prod.id !== id));
 
       if (productoAEditar?.id === id) {
-        setProductoAEditar(null);
-        setDatosForm(estadoInicialForm);
+        cancelarEdicion();
       }
 
-      alert("Producto eliminado correctamente.");
+      setFeedback({
+        tipo: "success",
+        texto: "Producto eliminado correctamente.",
+      });
     } catch (error) {
       console.error(error);
-      alert("No se pudo eliminar el producto.");
+      setFeedback({
+        tipo: "danger",
+        texto: `No se pudo eliminar el producto: ${error.message}`,
+      });
     }
   };
 
@@ -166,18 +187,29 @@ export function Gestion() {
   }, []);
 
   if (cargando) {
-    return <p>Cargando productos, por favor espere...</p>;
+    return <LoadingState label="Cargando productos..." />;
   }
 
   if (error) {
-    return <p>Error: {error}</p>;
+    return <p className="error-message text-center">No se pudieron cargar los productos: {error}</p>;
   }
 
   return (
-    <div className={styles.container}>
-      <h2> Gestión de Productos</h2>
-      <h2> Nuevo Producto</h2>
-      <br />
+    <Container className={`management-page ${styles.container}`}>
+      <Seo
+        title="Gestión de productos"
+        description="Administrá el catálogo, precios y stock de productos."
+        robots="noindex, nofollow"
+      />
+      <header className="page-heading text-center">
+        <h1>Gestión de productos</h1>
+        <p>Actualizá el catálogo y mantené el inventario al día.</p>
+      </header>
+      {feedback && (
+        <Alert variant={feedback.tipo} role="status">
+          {feedback.texto}
+        </Alert>
+      )}
       <FormularioProducto
         datosForm={datosForm}
         manejarCambio={manejarCambio}
@@ -185,13 +217,12 @@ export function Gestion() {
         modoEdicion={modoEdicion}
         onCancelar={cancelarEdicion}
       />
-      <h2>Lista de Productos</h2>
-      <br />
+      <h2 className="h4 mb-3">Productos del catálogo</h2>
       <ListadoProductos
         productos={products}
         onEditar={manejarEditar}
         onEliminar={manejarEliminar}
       />
-    </div>
+    </Container>
   );
 }

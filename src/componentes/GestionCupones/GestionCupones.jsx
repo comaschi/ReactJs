@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Alert, Button, Container, Form } from "react-bootstrap";
 import {
   actualizarCupon,
   crearCupon,
@@ -6,6 +7,8 @@ import {
   getCupones,
 } from "../../services/cuponServices.js";
 import styles from "./GestionCupones.module.css";
+import { LoadingState } from "../Shared/LoadingState";
+import { Seo } from "../Shared/Seo";
 
 const estadoInicial = {
   id: "",
@@ -168,23 +171,33 @@ export function GestionCupones() {
   };
 
   return (
-    <main className={styles.container}>
-      <h1>Gestión de cupones</h1>
-      <form className={styles.formulario} onSubmit={manejarEnvio}>
-        <h2>{cuponAEditar ? "Editar cupón" : "Nuevo cupón"}</h2>
-        <label>
-          Código del cupón (ID)
-          <input
+    <Container as="main" className={`coupon-page ${styles.container}`}>
+      <Seo
+        title="Gestión de cupones"
+        description="Administrá códigos, descuentos y vencimientos de cupones."
+        robots="noindex, nofollow"
+      />
+      <header className="page-heading text-center">
+        <h1>Gestión de cupones</h1>
+        <p>Creá y administrá códigos de descuento para tus clientes.</p>
+      </header>
+      <Form className={styles.formulario} onSubmit={manejarEnvio}>
+        <h2 className="h4">{cuponAEditar ? "Editar cupón" : "Nuevo cupón"}</h2>
+        <Form.Group>
+          <Form.Label htmlFor="coupon-id">Código del cupón</Form.Label>
+          <Form.Control
+            id="coupon-id"
             name="id"
             value={datosForm.id}
             onChange={manejarCambio}
             disabled={Boolean(cuponAEditar) || procesando}
             required
           />
-        </label>
-        <label>
-          Mínimo de compra
-          <input
+        </Form.Group>
+        <Form.Group>
+          <Form.Label htmlFor="coupon-minimum">Mínimo de compra</Form.Label>
+          <Form.Control
+            id="coupon-minimum"
             name="minimo"
             type="number"
             min="0"
@@ -194,10 +207,11 @@ export function GestionCupones() {
             disabled={procesando}
             required
           />
-        </label>
-        <label>
-          Tipo de descuento
-          <select
+        </Form.Group>
+        <Form.Group>
+          <Form.Label htmlFor="coupon-type">Tipo de descuento</Form.Label>
+          <Form.Select
+            id="coupon-type"
             name="tipo"
             value={datosForm.tipo}
             onChange={manejarCambio}
@@ -205,11 +219,12 @@ export function GestionCupones() {
           >
             <option value="porcentaje">Porcentaje</option>
             <option value="importe">Importe</option>
-          </select>
-        </label>
-        <label>
-          Valor del descuento
-          <input
+          </Form.Select>
+        </Form.Group>
+        <Form.Group>
+          <Form.Label htmlFor="coupon-value">Valor del descuento</Form.Label>
+          <Form.Control
+            id="coupon-value"
             name="valor"
             type="number"
             min="0.01"
@@ -220,10 +235,11 @@ export function GestionCupones() {
             disabled={procesando}
             required
           />
-        </label>
-        <label>
-          Vencimiento
-          <input
+        </Form.Group>
+        <Form.Group>
+          <Form.Label htmlFor="coupon-expiration">Vencimiento</Form.Label>
+          <Form.Control
+            id="coupon-expiration"
             name="vencimiento"
             type="datetime-local"
             value={datosForm.vencimiento}
@@ -231,34 +247,39 @@ export function GestionCupones() {
             disabled={procesando}
             required
           />
-        </label>
+        </Form.Group>
         <div className={styles.accionesFormulario}>
-          <button type="submit" disabled={procesando}>
+          <Button type="submit" disabled={procesando}>
             {procesando
               ? "Guardando..."
               : cuponAEditar
                 ? "Actualizar cupón"
                 : "Crear cupón"}
-          </button>
+          </Button>
           {cuponAEditar && (
-            <button type="button" onClick={cancelarEdicion} disabled={procesando}>
+            <Button
+              type="button"
+              variant="outline-secondary"
+              onClick={cancelarEdicion}
+              disabled={procesando}
+            >
               Cancelar
-            </button>
+            </Button>
           )}
         </div>
-      </form>
+      </Form>
 
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      {mensaje && <p className={styles.mensaje} role="status">{mensaje}</p>}
+      {error && <Alert variant="danger" role="alert">{error}</Alert>}
+      {mensaje && <Alert variant="success" role="status">{mensaje}</Alert>}
       <section className={styles.listado}>
         <h2>Cupones registrados</h2>
         {cargando ? (
-          <p>Cargando cupones...</p>
+          <LoadingState label="Cargando cupones..." />
         ) : cupones.length === 0 ? (
           <p>No hay cupones registrados.</p>
         ) : (
           <div className={styles.tablaContenedor}>
-            <table>
+            <table className="table table-hover align-middle">
               <thead>
                 <tr>
                   <th>Código</th>
@@ -283,21 +304,24 @@ export function GestionCupones() {
                       {convertirAFechaLocal(cupon.vencimiento).replace("T", " ") || "—"}
                     </td>
                     <td className={styles.accionesFila}>
-                      <button
+                      <Button
+                        size="sm"
+                        variant="outline-primary"
                         type="button"
                         onClick={() => manejarEditar(cupon)}
                         disabled={procesando}
                       >
                         Editar
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline-danger"
                         type="button"
-                        className={styles.eliminar}
                         onClick={() => manejarEliminar(cupon.id)}
                         disabled={procesando}
                       >
                         Eliminar
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -306,6 +330,6 @@ export function GestionCupones() {
           </div>
         )}
       </section>
-    </main>
+    </Container>
   );
 }
