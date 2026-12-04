@@ -6,27 +6,42 @@ export function FormularioProducto({
   datosForm,
   manejarCambio,
   manejarEnvio,
-  manejarCambioImagen,
+  modoEdicion = false,
+  onCancelar,
 }) {
   return (
     <form onSubmit={manejarEnvio} className={styles.formStyle}>
-      <h3>Agregar Nuevo Producto</h3>
-      {/* <label htmlFor="nombre">Nombre:</label> */}
+      <h3>{modoEdicion ? "Editar producto" : "Agregar nuevo producto"}</h3>
+
       <div>
-        <label htmlFor="nombre">Nombre: </label>
+        <label htmlFor="id">ID:</label>
         <input
+          id="id"
           type="text"
-          placeholder="Ej: Teclado Mecánico"
+          name="id"
+          value={datosForm.id}
+          onChange={manejarCambio}
+          disabled={modoEdicion}
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="item_name">Nombre: </label>
+        <input
+          id="item_name"
+          type="text"
+          placeholder="Ej: Biotin, vitamina C, etc."
           name="item_name" // Atributo clave para identificar el input
           value={datosForm.item_name}
           onChange={manejarCambio}
         />
       </div>
       <div>
-        <label htmlFor="descripcion">Descripción: </label>
-        <input
+        <label htmlFor="description">Descripción: </label>
+        <textarea
           type="text"
-          placeholder="Ej: Teclado Mecánico ...."
+          placeholder="Ej: Bitoin 5000mcg, 60 cápsulas"
           id="description"
           name="description"
           value={datosForm.description}
@@ -34,7 +49,18 @@ export function FormularioProducto({
         />
       </div>
       <div>
-        <label htmlFor="precio">Precio: $ </label>
+        <label htmlFor="category">Categoría: </label>
+        <input
+          id="category"
+          type="text"
+          placeholder="Ej: Suplementos, vitamina, etc."
+          name="category" // Atributo clave para identificar el input
+          value={datosForm.category}
+          onChange={manejarCambio}
+        />
+      </div>
+      <div>
+        <label htmlFor="price">Precio: $ </label>
         <input
           type="number"
           placeholder="Ej: 19.99"
@@ -42,10 +68,13 @@ export function FormularioProducto({
           name="price"
           value={datosForm.price}
           onChange={manejarCambio}
+          min="0.01"
+          step="0.01"
+          required
         />
       </div>
       <div>
-        <label htmlFor="Stock">Stock: </label>
+        <label htmlFor="stock">Stock: </label>
         <input
           type="number"
           placeholder="Ej: 10"
@@ -53,24 +82,57 @@ export function FormularioProducto({
           name="stock"
           value={datosForm.stock}
           onChange={manejarCambio}
+          min="0"
+          step="1"
+          required
         />
       </div>
 
       <div>
+        <label htmlFor="img_url">Imagen: </label>
+        <input
+          type="text"
+          placeholder="Ej: https://example.com/imagen.jpg"
+          id="img_url"
+          name="img_url"
+          value={datosForm.img_url}
+          onChange={manejarCambio}
+        />
+      </div>
+
+      {/* <div>
         <label htmlFor="Imagen">Imagen: </label>
         <input
           type="file"
           accept="image/*"
-        //   id="img_url"
+          //   id="img_url"
           name="imagen"
           //   value={img_url}
           onChange={manejarCambioImagen}
         />
+      </div> */}
+
+      <div>
+        <label htmlFor="oferta">Producto en oferta:</label>
+        <input
+          id="oferta"
+          type="checkbox"
+          name="oferta"
+          checked={datosForm.oferta}
+          onChange={manejarCambio}
+        />
       </div>
 
-      <button type="submit" className={styles.buttonSubmit}>
-        Guardar Producto
+      <button type="submit">
+        {modoEdicion ? "Actualizar producto" : "Guardar producto"}
       </button>
+
+      {modoEdicion && (
+        <button type="button" onClick={onCancelar}>
+          Cancelar edición
+        </button>
+      )}
+
     </form>
   );
 }

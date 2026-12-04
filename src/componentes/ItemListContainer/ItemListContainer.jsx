@@ -2,40 +2,35 @@ import { useEffect, useState } from "react";
 
 import { ItemList } from "../ItemList/ItemList";
 import styles from "./ItemListContainer.module.css";
+import { getProducts } from "../../services/productServices";
+// import {getFirestore, collection, getDocs, query, where} from 'firebase/firestore';
+// import {collection, getDocs, query, where} from 'firebase/firestore';
+// import {db} from '../../firestore/config.js';
 
-export function ItemListContainer({ Mensaje }) {
-  //   const productos = [
-  //     { id: "1234", nombre: "Notebook Pro", precio: 12000, stock: 15 },
-  //     { id: "2344", nombre: "Monitor Curvo", precio: 450000, stock: 25 },
-  //     { id: "2545", nombre: "Teclado Mecánico", precio: 15000, stock: 50 },
-  //   ];
-  //   return (
-  //     <div>
-  //       <h2 className={styles.subtitulo}>{Mensaje}</h2>
-  //       <div className={styles.productos}>
-  //         <ItemList productos={productos} />
-  //       </div>
-  //     </div>
-  //   );
-
+export function ItemListContainer({ Mensaje, filterOferta }) {
+  
   const [products, setProducts] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
+
   useEffect(() => {
-    fetch("/data/products.json")
-      .then((respuesta) => respuesta.json())
-      .then((datos) => {
-        setProducts(datos);
-        setCargando(false);
-      })
+    // const productsDb = collection(db, 'productos');
+
+    // const q = filterOferta && filterOferta !== "ALL" ? 
+    //            query(productsDb, where('oferta', '==', filterOferta)) : productsDb;
+
+    getProducts(filterOferta).then((resp) => {
+      // console.log(resp);
+      setProducts(resp);
+    })
       .catch((error) => {
         setError(error.message);
       })
       .finally(() => {
         setCargando(false);
       });
-  }, []);
+ });
 
   if (cargando) {
     return <p>Cargando productos, por favor espere...</p>;
@@ -46,13 +41,14 @@ export function ItemListContainer({ Mensaje }) {
   }
 
   return (
+    console.log(filterOferta),
+    (
       <div>
         <h2 className={styles.subtitulo}>{Mensaje}</h2>
         <div className={styles.container}>
           <ItemList productos={products} />
         </div>
       </div>
-    );
-
-
+    )
+  );
 }

@@ -1,9 +1,13 @@
 import styles from './Item.module.css';
 import { useState } from "react";
+import { Link } from 'react-router-dom';
+import {useCart} from '../../context/CartContext';
 
 export function Item({ id, item_name, price, stock , img_url}) {
-  const [cantidad, setCantidad] = useState(0);
+  const [cantidad, setCantidad] = useState(1);
   const [esFavorito, setEsFavorito] = useState(false);
+  const { addToCart } = useCart();
+
 
 
   const incrementar = () => {
@@ -16,10 +20,14 @@ export function Item({ id, item_name, price, stock , img_url}) {
       setCantidad(cantidad - 1);
     }
   };
-  const agregarAlCarrito = () => {
-    alert(`Agregaste ${cantidad} unidades de id ${id} - ${item_name} al carrito. es favorito ${esFavorito}`);
-  };
   
+  const handleAddToCart = () => {
+    if (cantidad > 0) {
+      addToCart({ id, item_name, price, stock, img_url }, cantidad);
+    }
+    // alert(`Agregaste ${cantidad} unidades de id ${id} - ${item_name} al carrito. es favorito ${esFavorito}`);
+  };
+
   const marcarComoFavorito = () => {
     setEsFavorito(!esFavorito);
   };
@@ -57,7 +65,11 @@ export function Item({ id, item_name, price, stock , img_url}) {
         <p>{cantidad}</p>
         <button onClick={incrementar}>+</button>
       </div>
-      <button onClick={agregarAlCarrito} className={styles.buttonCarrito}>
+
+      <Link to={`/Productos/${id}`} className={styles.buttonCarrito}>
+        Ver Detalle
+      </Link>
+      <button onClick={handleAddToCart} className={styles.buttonCarrito}>
         Agregar al Carrito
       </button>
     </div>

@@ -5,7 +5,8 @@
     "description": "Encapsulaciones Magnesio (Glicinato), 90 Cápsulas",
     "img_url": "https://m.media-amazon.com/images/I/71fo5djLgDL._AC_SL1500_.jpg",
     "price": 23,
-    "stock": 12
+    "stock": 12,
+    "favorite": false
   },
   {
     "id": 2,
@@ -13,7 +14,8 @@
     "description": "SPorts Research® Aceite de pescado omega-3 de 1250 mg de abadejo salvaje de Alaska, 90 unidades",
     "img_url": "https://m.media-amazon.com/images/I/61zNAqRyQ5L._AC_SL1500_.jpg",
     "price": 47,
-    "stock": 7
+    "stock": 7,
+    "favorite": true
   },
   {
     "id": 3,
@@ -21,7 +23,8 @@
     "description": "Aceite de pescado Nature's Bounty 1200 mg, Omega-3, 200 cápsulas blandas",
     "img_url": "https://m.media-amazon.com/images/I/71b2qlKnCxL._AC_SL1500_.jpg",
     "price": 32,
-    "stock": 21
+    "stock": 21,
+    "favorite": false
   },
   {
     "id": 4,
@@ -29,7 +32,8 @@
     "description": "Nature's Bounty Magnesio 500 mg Comprimidos",
     "img_url": "https://m.media-amazon.com/images/I/71+s3D0i-JL._AC_SY879_.jpg",
     "price": 18,
-    "stock": 4
+    "stock": 4,
+    "favorite": false
   },
   {
     "id": 5,
@@ -37,7 +41,8 @@
     "description": "Sports Research® Vitamina D3 vegana + K2 con aceite de coco, geles vegetales de 60 unidades",    
     "img_url": "https://m.media-amazon.com/images/I/61uhxiVJqCL._AC_SL1500_.jpg",
     "price": 54,
-    "stock": 15
+    "stock": 15,
+    "favorite": true
   },
   {
     "id": 6,
@@ -45,6 +50,7 @@
     "description": "Polvo de monohidrato de creatina micronizada Nutricost - 500 g",
     "img_url": "https://m.media-amazon.com/images/I/61-qBASHR1L._AC_SY879_.jpg",
     "price": 39,
-    "stock": 25
+    "stock": 25,
+    "favorite": false
   }
 ]   
