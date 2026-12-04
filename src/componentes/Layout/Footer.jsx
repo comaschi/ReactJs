@@ -1,13 +1,12 @@
-// import { EquipoContainer } from "../Equipo/EquipoContainer/EquipoContainer";
-
+import { Container } from "react-bootstrap";
 import styles from "./Footer.module.css";
-
 
 function Footer() {
   return (
-    <footer className={styles.footer}>
-      {/* <EquipoContainer mensaje="Conoce a nuestro equipo" /> */}
-      <p>&copy; 2026 - Mi Aplicación React</p>
+    <footer className={`site-footer ${styles.footer}`}>
+      <Container>
+        <p>&copy; {new Date().getFullYear()} Tienda. Todos los derechos reservados.</p>
+      </Container>
     </footer>
   );
 }

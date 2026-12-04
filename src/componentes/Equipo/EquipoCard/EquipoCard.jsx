@@ -1,20 +1,23 @@
-import styles from './EquipoCard.module.css';
+import { Card } from "react-bootstrap";
 
-export function EquipoCard( {name,email,position,image}) {
-
+export function EquipoCard({ name, email, position, image }) {
   return (
-    <article   className={styles.equipoCard}>
-      <img className={styles.equipoImage} 
-        src={image}
-           alt={name} />
-
-        <div className={styles.equipoContenido}>
-            <h3>{name}</h3>
-            <p>{position}</p>
-            <p>{email}</p>
-        </div>
-
-    </article>
-    
+    <Card className="surface-card team-card">
+      <Card.Body>
+        <img
+          src={image}
+          alt=""
+          width="112"
+          height="112"
+          loading="lazy"
+          decoding="async"
+        />
+        <Card.Title as="h2" className="h5">
+          {name}
+        </Card.Title>
+        <Card.Subtitle className="mb-2 text-muted">{position}</Card.Subtitle>
+        <Card.Link href={`mailto:${email}`}>{email}</Card.Link>
+      </Card.Body>
+    </Card>
   );
 }

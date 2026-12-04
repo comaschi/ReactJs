@@ -1,31 +1,3 @@
 .equipoCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border: 2px solid black;
-  padding: 20px;
-  margin: 10px;
-  border-radius: 20px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s;
-  background-color: #f0f0f0;
-}
-
-.equipoCard:hover {background-color:#fcfafa;
-  transform: translateY(-5px);
-}
-
-.equipoImage {
-  border: 1px solid black;  
-  width: 10rem;
-  height: 10rem;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-bottom: 15px;
-  
-}
-
-.equipoContenido {
-  text-align: center;
-  color: black;
+  min-width: 0;
 }

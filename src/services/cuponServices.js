@@ -6,7 +6,7 @@ import {
   runTransaction,
   Timestamp,
   updateDoc,
-} from "firebase/firestore";
+} from "firebase/firestore/lite";
 import { db } from "../firestore/config.js";
 
 const cuponesDb = collection(db, "cupon");

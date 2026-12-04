@@ -3,52 +3,66 @@ import { useEffect, useState } from "react";
 import { ItemList } from "../ItemList/ItemList";
 import styles from "./ItemListContainer.module.css";
 import { getProducts } from "../../services/productServices";
-// import {getFirestore, collection, getDocs, query, where} from 'firebase/firestore';
-// import {collection, getDocs, query, where} from 'firebase/firestore';
-// import {db} from '../../firestore/config.js';
+import { LoadingState } from "../Shared/LoadingState";
+import { Seo } from "../Shared/Seo";
 
 export function ItemListContainer({ Mensaje, filterOferta }) {
-  
-  const [products, setProducts] = useState([]);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState(null);
-
+  const [resultado, setResultado] = useState({
+    filterOferta: null,
+    products: [],
+    error: null,
+  });
 
   useEffect(() => {
-    // const productsDb = collection(db, 'productos');
+    let active = true;
 
-    // const q = filterOferta && filterOferta !== "ALL" ? 
-    //            query(productsDb, where('oferta', '==', filterOferta)) : productsDb;
-
-    getProducts(filterOferta).then((resp) => {
-      // console.log(resp);
-      setProducts(resp);
-    })
-      .catch((error) => {
-        setError(error.message);
+    getProducts(filterOferta)
+      .then((response) => {
+        if (active) {
+          setResultado({ filterOferta, products: response, error: null });
+        }
       })
-      .finally(() => {
-        setCargando(false);
-      });
- });
+      .catch((loadError) => {
+        if (active) {
+          setResultado({
+            filterOferta,
+            products: [],
+            error: loadError.message,
+          });
+        }
+      })
+
+    return () => {
+      active = false;
+    };
+  }, [filterOferta]);
+
+  const cargando = resultado.filterOferta !== filterOferta;
+  const products = cargando ? [] : resultado.products;
+  const error = cargando ? null : resultado.error;
 
   if (cargando) {
-    return <p>Cargando productos, por favor espere...</p>;
+    return <LoadingState label="Cargando productos..." />;
   }
 
   if (error) {
-    return <p>Error: {error}</p>;
+    return <p className="error-message text-center">No se pudieron cargar los productos: {error}</p>;
   }
 
   return (
-    console.log(filterOferta),
-    (
-      <div>
-        <h2 className={styles.subtitulo}>{Mensaje}</h2>
-        <div className={styles.container}>
-          <ItemList productos={products} />
-        </div>
-      </div>
-    )
+    <div className={`container ${styles.container}`}>
+      <Seo
+        title={Mensaje}
+        description="Explorá productos seleccionados, descubrí ofertas y encontrá lo que necesitás."
+      />
+      <header className="page-heading">
+        <h1>{Mensaje}</h1>
+        <p>Calidad y atención para acompañar tus elecciones de todos los días.</p>
+      </header>
+      <ItemList productos={products} />
+      {products.length === 0 && (
+        <p className="text-center">Todavía no hay productos para mostrar.</p>
+      )}
+    </div>
   );
 }

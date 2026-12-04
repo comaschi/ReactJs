@@ -1,8 +1,16 @@
+import { Button, Card } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import { Seo } from "../Shared/Seo";
+
 export const AccesoDenegado = () => {
   return (
-    <div>
-      <h2>Acceso denegado</h2>
+    <Card className="surface-card auth-page auth-card text-center">
+      <Seo title="Acceso denegado" />
+      <h1>Acceso denegado</h1>
       <p>No tenés permisos para ingresar a esta sección.</p>
-    </div>
+      <Button as={Link} to="/" variant="primary">
+        Volver al inicio
+      </Button>
+    </Card>
   );
 };

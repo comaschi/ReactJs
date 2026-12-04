@@ -1,82 +1,111 @@
-import styles from "./Header.module.css";
-import { Link } from "react-router-dom";
-import { useCart } from "../../context/CartContext";
+import { Button, Container, Nav, Navbar } from "react-bootstrap";
+import { NavLink } from "react-router-dom";
+import { FiLogIn, FiLogOut, FiShoppingBag, FiUser } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
+import { ThemeToggle } from "./ThemeToggle";
+import styles from "./Header.module.css";
+
+const navigationLinks = [
+  { label: "Inicio", to: "/", end: true },
+  { label: "Productos", to: "/Productos" },
+  { label: "Contactos", to: "/Contactos" },
+];
 
 function Header() {
   const { getCartQuantity } = useCart();
-  const cartQuantity = getCartQuantity();
   const { user, logout } = useAuth();
-  const links = [
-    "Inicio",
-    "Productos",
-    "Contactos",
-    "Cupones",
-    `Carrito  🛒 (${cartQuantity > 0 ? cartQuantity : 0})`,
-  ];
+  const cartQuantity = getCartQuantity();
 
   return (
-    <header className={styles.header}>
-      {/* <h1>Bienvenidos a mi App React</h1> */}
-
-      <div className={styles.headerContent}>
-        <img
-          className={styles.logo}
-          src="/public/icons.png"
-          alt="/public/icons.png"
+    <Navbar expand="lg" className={`site-navbar ${styles.header}`}>
+      <Container>
+        <Navbar.Brand as={NavLink} to="/" className="d-flex align-items-center">
+          <img
+            className={styles.logo}
+            src="/icons.png"
+            alt=""
+            width="40"
+            height="40"
+            fetchPriority="high"
+          />
+          <span>Tienda</span>
+        </Navbar.Brand>
+        <Navbar.Toggle
+          aria-controls="primary-navigation"
+          aria-label="Abrir navegación"
         />
-
-        <nav className={styles.nav}>
-          {links.map((link) => (
-            <Link
-              key={link}
-              to={link === "Inicio" ? "/" : `/${link.split(" ")[0]}`}
-              className={styles.enlace}
+        <Navbar.Collapse id="primary-navigation">
+          <Nav className="me-auto">
+            {navigationLinks.map(({ label, to, end }) => (
+              <Nav.Link
+                as={NavLink}
+                to={to}
+                end={end}
+                key={to}
+              >
+                {label}
+              </Nav.Link>
+            ))}
+            {user?.rol === "admin" && (
+              <>
+                <Nav.Link as={NavLink} to="/gestion">
+                  Gestionar productos
+                </Nav.Link>
+                <Nav.Link as={NavLink} to="/Cupones">
+                  Cupones
+                </Nav.Link>
+              </>
+            )}
+          </Nav>
+          <div className="header-actions">
+            <ThemeToggle />
+            <Nav.Link
+              as={NavLink}
+              to="/Carrito"
+              className="d-inline-flex align-items-center gap-2"
+              aria-label={`Carrito, ${cartQuantity} productos`}
             >
-              {link}
-            </Link>
-          ))}
-
-          {user ? (
-            <>
-              <span>¡Hola, {user.email}!</span>
-
-              {user.rol === "admin" && (
-                <Link to="/gestion">Gestionar productos</Link>
-              )}
-
-              <button onClick={logout}>Cerrar sesión</button>
-            </>
-          ) : (
-            <Link to="/login">Iniciar sesión</Link>
-          )}
-        </nav>
-      </div>
-    </header>
+              <FiShoppingBag aria-hidden="true" />
+              <span>Carrito</span>
+              <span className="badge rounded-pill text-bg-primary">
+                {cartQuantity}
+              </span>
+            </Nav.Link>
+            {user ? (
+              <>
+                <Nav.Link as={NavLink} to="/perfil">
+                  Mi perfil
+                </Nav.Link>
+                <span className="header-user" title={user.email}>
+                  <FiUser aria-hidden="true" /> {user.email}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline-secondary"
+                  size="sm"
+                  onClick={logout}
+                >
+                  <FiLogOut aria-hidden="true" className="me-1" />
+                  Salir
+                </Button>
+              </>
+            ) : (
+              <>
+                <Nav.Link as={NavLink} to="/registro">
+                  Crear cuenta
+                </Nav.Link>
+                <Button as={NavLink} to="/login" variant="primary" size="sm">
+                  <FiLogIn aria-hidden="true" className="me-1" />
+                  Ingresar
+                </Button>
+              </>
+            )}
+          </div>
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
   );
 }
+
 export default Header;
-
-//     // console.log(`${link === "Inicio" ? "" : link}`)
-
-//   <Link to={`/${link === "Inicio" ? "" : link}`}   className={styles.enlace} >
-//     {link}
-//  </Link>
-
-// <nav className={styles.nav}>
-//         <Link to="/" className={styles.enlace}>
-//           Inicio
-//         </Link>
-//         <Link to="/productos" className={styles.enlace}>
-//           Productos
-//         </Link>
-//         <Link to="/nosotros" className={styles.enlace}>
-//           Nosotros
-//         </Link>
-//         <Link to="/nuevo" className={styles.enlace}>
-//           Nuevo Producto
-//         </Link>
-//         {/*<a href="#" className={styles.carrito}>
-//                   🛒 Carrito
-//                 </a>*/}
-//       </nav>

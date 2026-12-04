@@ -1,18 +1,63 @@
-import "./App.css";
+import { lazy, Suspense } from "react";
+import { Route, Routes } from "react-router-dom";
 import { Layout } from "./componentes/Layout/Layout";
-import { ItemListContainer } from "./componentes/ItemListContainer/ItemListContainer";
-import { ItemDetalle } from "./componentes/ItemDetalle/ItemDetalle";
-import { Gestion } from "./componentes/Gestion/Gestion";
-import { GestionCupones } from "./componentes/GestionCupones/GestionCupones";
-import { EquipoContainer } from "./componentes/Equipo/EquipoContainer/EquipoContainer";
-import { Login } from "./componentes/Login/Login";
-import { Cart } from "./componentes/Cart/Cart";
-import { Registro } from "./componentes/Registro/Registro";
+import { LoadingState } from "./componentes/Shared/LoadingState";
 import { ProtectedRoute } from "./componentes/ProtectedRoute/ProtectedRoute";
-import { AccesoDenegado } from "./componentes/AccesoDenegado/AccesoDenegado";
-import { Perfil } from "./componentes/Perfil/Perfil";
 
-import { Routes, Route } from "react-router-dom";
+const ItemListContainer = lazy(() =>
+  import("./componentes/ItemListContainer/ItemListContainer").then((module) => ({
+    default: module.ItemListContainer,
+  })),
+);
+const ItemDetalle = lazy(() =>
+  import("./componentes/ItemDetalle/ItemDetalle").then((module) => ({
+    default: module.ItemDetalle,
+  })),
+);
+const Gestion = lazy(() =>
+  import("./componentes/Gestion/Gestion").then((module) => ({
+    default: module.Gestion,
+  })),
+);
+const GestionCupones = lazy(() =>
+  import("./componentes/GestionCupones/GestionCupones").then((module) => ({
+    default: module.GestionCupones,
+  })),
+);
+const EquipoContainer = lazy(() =>
+  import("./componentes/Equipo/EquipoContainer/EquipoContainer").then(
+    (module) => ({ default: module.EquipoContainer }),
+  ),
+);
+const Login = lazy(() =>
+  import("./componentes/Login/Login").then((module) => ({
+    default: module.Login,
+  })),
+);
+const Registro = lazy(() =>
+  import("./componentes/Registro/Registro").then((module) => ({
+    default: module.Registro,
+  })),
+);
+const Cart = lazy(() =>
+  import("./componentes/Cart/Cart").then((module) => ({ default: module.Cart })),
+);
+const Perfil = lazy(() =>
+  import("./componentes/Perfil/Perfil").then((module) => ({
+    default: module.Perfil,
+  })),
+);
+const AccesoDenegado = lazy(() =>
+  import("./componentes/AccesoDenegado/AccesoDenegado").then((module) => ({
+    default: module.AccesoDenegado,
+  })),
+);
+
+const withLoading = (page) => (
+  <Suspense fallback={<LoadingState label="Cargando sección..." />}>
+    {page}
+  </Suspense>
+);
 
 export function App() {
   return (
@@ -20,67 +65,63 @@ export function App() {
       <Route element={<Layout />}>
         <Route
           path="/"
-          element={
-            <ItemListContainer Mensaje="Nuestras Ofertas" filterOferta={true} />
-          }
+          element={withLoading(
+            <ItemListContainer Mensaje="Ofertas destacadas" filterOferta />,
+          )}
         />
-
         <Route
           path="/Productos"
-          element={
+          element={withLoading(
             <ItemListContainer
-              Mensaje="Nuestros Productos Destacados"
-              filterOferta={"ALL"}
-            />
-          }
+              Mensaje="Productos destacados"
+              filterOferta="ALL"
+            />,
+          )}
         />
-
-        <Route path="/Contactos" element={<EquipoContainer />} />
-        <Route path="/Productos/:id" element={<ItemDetalle />} />
+        <Route
+          path="/Contactos"
+          element={withLoading(<EquipoContainer mensaje="Conocé al equipo" />)}
+        />
+        <Route
+          path="/Productos/:id"
+          element={withLoading(<ItemDetalle />)}
+        />
         <Route
           path="/Cupones"
-          element={
+          element={withLoading(
             <ProtectedRoute rolesPermitidos={["admin"]}>
               <GestionCupones />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+          )}
         />
-        <Route path="/Carrito" element={<Cart />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/registro" element={<Registro />} />
-
+        <Route path="/Carrito" element={withLoading(<Cart />)} />
+        <Route path="/login" element={withLoading(<Login />)} />
+        <Route path="/registro" element={withLoading(<Registro />)} />
         <Route
           path="/gestion"
-          element={
+          element={withLoading(
             <ProtectedRoute rolesPermitidos={["admin"]}>
               <Gestion />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+          )}
         />
-
         <Route
           path="/perfil"
-          element={
+          element={withLoading(
             <ProtectedRoute>
               <Perfil />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+          )}
         />
-        <Route path="/acceso-denegado" element={<AccesoDenegado />} />
-
-        <Route path="/*" element={<h1>Error 404: La página no existe.</h1>} />
+        <Route
+          path="/acceso-denegado"
+          element={withLoading(<AccesoDenegado />)}
+        />
+        <Route
+          path="/*"
+          element={<h1 className="text-center">Error 404: Página inexistente</h1>}
+        />
       </Route>
     </Routes>
   );
 }
-
-// <Layout>
-// {
-/* Todo lo que pongamos acá adentro irá donde estaba {children}
-      <h1>¡Bienvenidos a mi página!</h1>
-      <p>Este es el contenido principal.</p>
-      <ItemListContainer Mensaje="Nuestros productos destacados" />
-      <FormularioContainer /> */
-// }
-
-// </Layout>

@@ -2,16 +2,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-} from "firebase/auth";
-
-import { doc, getDoc } from "firebase/firestore";
-import { auth, db } from "../firestore/config.js";
-
 //contexto
 export const AuthContext = createContext();
 
@@ -30,48 +20,99 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-//   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const login = (email, password) => {
+  const login = async (email, password) => {
+    const [{ signInWithEmailAndPassword }, { auth }] = await Promise.all([
+      import("firebase/auth"),
+      import("../firestore/auth.js"),
+    ]);
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  const signup = (email, password) => {
+  const signup = async (email, password) => {
+    const [{ createUserWithEmailAndPassword }, { auth }] = await Promise.all([
+      import("firebase/auth"),
+      import("../firestore/auth.js"),
+    ]);
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
   const logout = async () => {
+    const [{ signOut }, { auth }] = await Promise.all([
+      import("firebase/auth"),
+      import("../firestore/auth.js"),
+    ]);
     await signOut(auth);
     navigate("/");
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    let active = true;
+    let unsubscribe;
+
+    const listenForSession = async () => {
       try {
-        if (currentUser) {
-          const userRef = doc(db, "usuarios", currentUser.uid);
-
-          const userSnap = await getDoc(userRef);
-
-          const rol = userSnap.exists() ? userSnap.data().rol : "user";
-
-          setUser({
-            ...currentUser,
-            rol,
-          });
-        } else {
-          setUser(null);
+        const [{ onAuthStateChanged }, { auth }] = await Promise.all([
+          import("firebase/auth"),
+          import("../firestore/auth.js"),
+        ]);
+        if (!active) {
+          return;
         }
-      } catch (error) {
-        console.error("Error al obtener el usuario:", error);
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-    });
 
-    return () => unsubscribe();
+        unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+          if (!active) {
+            return;
+          }
+          if (!currentUser) {
+            setUser(null);
+            setLoading(false);
+            return;
+          }
+
+          try {
+            const [{ doc, getDoc }, { db }] = await Promise.all([
+              import("firebase/firestore/lite"),
+              import("../firestore/config.js"),
+            ]);
+            const userRef = doc(db, "usuarios", currentUser.uid);
+            const userSnapshot = await getDoc(userRef);
+            const rol = userSnapshot.exists()
+              ? userSnapshot.data().rol
+              : "user";
+
+            if (active) {
+              setUser({ ...currentUser, rol });
+            }
+          } catch (error) {
+            console.error("Error al obtener el usuario:", error);
+            if (active) {
+              setUser(null);
+            }
+          } finally {
+            if (active) {
+              setLoading(false);
+            }
+          }
+        });
+      } catch (error) {
+        console.error("Error al inicializar la autenticación:", error);
+        if (active) {
+          setUser(null);
+          setLoading(false);
+        }
+      }
+    };
+
+    listenForSession();
+
+    return () => {
+      active = false;
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
   }, []);
 
   const value = {

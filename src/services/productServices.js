@@ -11,7 +11,7 @@ import {
   where,
   updateDoc,
   deleteDoc,
-} from "firebase/firestore";
+} from "firebase/firestore/lite";
 
 import { db } from "../firestore/config.js";
 
@@ -27,6 +27,12 @@ export const getProducts = async (filterOferta) => {
   const snapshot = await getDocs(q);
   //   console.log(snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })));
   return snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
+};
+
+export const getProductById = async (id) => {
+  const documentRef = doc(db, "productos", id);
+  const snapshot = await getDoc(documentRef);
+  return snapshot.exists() ? { ...snapshot.data(), id: snapshot.id } : null;
 };
 
 export const getProducts2 = () => {

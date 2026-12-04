@@ -1,11 +1,12 @@
 import { useAuth } from "../../context/AuthContext";
 import { Navigate } from "react-router-dom";
+import { LoadingState } from "../Shared/LoadingState";
 
 export const ProtectedRoute = ({ children, rolesPermitidos = [] }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <p>Verificando sesión...</p>;
+    return <LoadingState label="Verificando sesión..." />;
   }
 
   if (!user) {

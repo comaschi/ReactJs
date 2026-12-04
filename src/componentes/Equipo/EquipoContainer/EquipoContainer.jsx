@@ -2,6 +2,7 @@ import styles from "./EquipoContainer.module.css";
 
 import { useEffect, useState } from "react";
 import { EquipoList } from "../EquipoList/EquipoList";
+import { LoadingState } from "../../Shared/LoadingState";
 
 export function EquipoContainer( {mensaje }) {
   const [equipo, setEquipo] = useState([]);
@@ -13,6 +14,9 @@ export function EquipoContainer( {mensaje }) {
       try {
         setCargando(true);
         const response = await fetch("/data/equipo.json");
+        if (!response.ok) {
+          throw new Error("No se pudo cargar la información del equipo.");
+        }
         const json = await response.json();
         setEquipo(json);
       } catch (error) {
@@ -28,11 +32,11 @@ export function EquipoContainer( {mensaje }) {
 
 
   if (cargando) {
-    return <p>Cargando Equipo, por favor espere...</p>;
+    return <LoadingState label="Cargando equipo..." />;
   }
 
   if (error) {
-    return <p>Error: {error}</p>;
+    return <p className="error-message text-center">No se pudo cargar el equipo: {error}</p>;
   }
 
   return (
